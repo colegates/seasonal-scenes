@@ -183,6 +183,18 @@ await test('overlay mode adds and removes its layer', () => {
   el.remove()
   assert.equal(document.body.querySelectorAll('div[aria-hidden]').length, 0)
 })
+await test('canvas backing size is refreshed when the card is re-mounted', () => {
+  const el = document.createElement('seasonal-scenes-card')
+  el.setConfig({ type: 'custom:seasonal-scenes-card', mode: 'overlay' })
+  el.hass = hass
+  document.body.appendChild(el)
+  el.remove()
+  document.body.appendChild(el)
+  const canvas = document.body.querySelector('div[aria-hidden] canvas')
+  assert.equal(canvas.width, 800)
+  assert.equal(canvas.height, 240)
+  el.remove()
+})
 await test('bad config is rejected with a helpful message', () => {
   const el = document.createElement('seasonal-scenes-card')
   assert.throws(() => el.setConfig({ type: 'x', mode: 'banner' }), /mode/)

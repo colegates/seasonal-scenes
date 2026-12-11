@@ -123,12 +123,16 @@ export class SceneEngine {
     // Cap the backing store: a 3x phone would push nine times the pixels for
     // art that looks the same at 2x.
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    if (w !== this.w || h !== this.h || dpr !== this.dpr) {
+    const bw = Math.round(w * dpr)
+    const bh = Math.round(h * dpr)
+    // Also compare the canvas's own backing size: a re-mounted card hands the
+    // engine a fresh canvas (300x150) whose CSS size is unchanged.
+    if (w !== this.w || h !== this.h || dpr !== this.dpr || c.width !== bw || c.height !== bh) {
       this.w = w
       this.h = h
       this.dpr = dpr
-      c.width = Math.round(w * dpr)
-      c.height = Math.round(h * dpr)
+      c.width = bw
+      c.height = bh
     }
     this.field.resize(w, h - this.opts.groundInset, this.unit())
     this.drawFrame()
